@@ -24,9 +24,20 @@
         const nameElement = student.querySelector('.formattedName');
         let studentName = 'Unknown';
         if (nameElement) {
-            // Extract and concatenate the text from all child spans
-            let lastName = nameElement.querySelector('span:nth-child(1)').textContent.trim();
-            let firstName = nameElement.querySelector('span:nth-child(2)').textContent.trim();
+            // The comma marks where the last name ends, not a fixed span index -
+            // last names/first names can each span multiple words/spans.
+            const parts = Array.from(nameElement.querySelectorAll('span')).map(s => s.textContent.trim());
+            const commaIndex = parts.findIndex(p => p.includes(','));
+
+            let lastName, firstName;
+            if (commaIndex === -1) {
+                // No comma found; fall back to the old assumption.
+                lastName = parts[0] || '';
+                firstName = parts[1] || '';
+            } else {
+                lastName = parts.slice(0, commaIndex + 1).join(' ');
+                firstName = parts.slice(commaIndex + 1).join(' ');
+            }
 
             // Swap first and last name and remove commas
             studentName = `${firstName}_${lastName}`.replace(/,/g, ''); // Remove commas
@@ -50,8 +61,8 @@
             continue; // Skip if no photo
         }
 
-        // Construct the filename (swapping first and last name, removing commas and extra whitespace)
-        const filename = `${studentName}_${studentID}.jpg`.replace(/\s+/g, ''); // Remove extra spaces
+        // Construct the filename (swapping first and last name, removing commas and collapsing repeated whitespace)
+        const filename = `${studentName}_${studentID}.jpg`.replace(/\s+/g, ' ').trim(); // Collapse extra spaces, keep single spaces within names
 
         try {
             // Fetch the image as a blob
