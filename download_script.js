@@ -62,7 +62,7 @@
         }
 
         // Construct the filename (swapping first and last name, removing commas and collapsing repeated whitespace)
-        const filename = `${studentName}_${studentID}.jpg`.replace(/\s+/g, ' ').trim(); // Collapse extra spaces, keep single spaces within names
+        const filename = `${studentName}_${studentID}.png`.replace(/\s+/g, ' ').trim(); // Collapse extra spaces, keep single spaces within names
 
         try {
             // Fetch the image as a blob

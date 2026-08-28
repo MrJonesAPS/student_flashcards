@@ -19,9 +19,7 @@ import numpy as np
 pygame.init()
 
 # Constants
-IMAGE_FOLDER = os.path.join(
-    os.path.expanduser("~"), "Documents", "code", "student_flashcards", "photos"
-)
+IMAGE_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "photos")
 WINDOW_WIDTH = 800
 WINDOW_HEIGHT = 600
 BUTTON_WIDTH = 200
@@ -84,8 +82,10 @@ def parse_filename(filename):
 
 # Load student data into the database if not already present
 def load_students():
+    found_students = False
     for filename in os.listdir(IMAGE_FOLDER):
         if filename.endswith(".png"):
+            found_students = True
             first_name, last_name, student_id = parse_filename(filename)
             if not session.query(Student).filter_by(student_id=student_id).first():
                 new_student = Student(
@@ -97,6 +97,8 @@ def load_students():
                 )
                 session.add(new_student)
                 session.commit()
+    if(not found_students):
+        raise FileNotFoundError("no students found in photos/ directory")
 
 
 # Pygame UI Functions
@@ -201,6 +203,9 @@ def flashcard_app():
         weights.append(weight)
 
     # Use numpy's random.choice to select 10 students with weights
+    assert len(students) > 0, "There are no students in the Database"
+
+
     selected_students = np.random.choice(
         students, size=10, replace=False, p=np.array(weights) / sum(weights)
     )
